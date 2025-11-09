@@ -14,6 +14,16 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Helper function to safely check staff status
+  const checkIsStaff = () => {
+    return typeof isStaff === 'function' ? isStaff() : isStaff;
+  };
+
+  // Helper function to safely check admin status
+  const checkIsAdmin = () => {
+    return typeof isAdmin === 'function' ? isAdmin() : isAdmin;
+  };
+
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
@@ -83,7 +93,7 @@ const Dashboard = () => {
 
       {/* Stats Cards */}
       <div className="row mb-4">
-        {isStaff() && (
+        {checkIsStaff() && (
           <>
             <div className="col-md-3 mb-3">
               <StatsCard
@@ -120,7 +130,7 @@ const Dashboard = () => {
             title="Active Loans"
             value={dashboardData?.activeLoans || 0}
             color="info"
-            delay={isStaff() ? 400 : 100}
+            delay={checkIsStaff() ? 400 : 100}
           />
         </div>
         {dashboardData?.overdueCount > 0 && (
@@ -154,9 +164,9 @@ const Dashboard = () => {
                 </Link>
                 <Link to="/requests" className="btn btn-outline-primary">
                   <i className="fas fa-clipboard-list me-2"></i>
-                  {isStaff() ? 'Manage Requests' : 'My Requests'}
+                  {checkIsStaff() ? 'Manage Requests' : 'My Requests'}
                 </Link>
-                {isAdmin() && (
+                {checkIsAdmin() && (
                   <Link to="/admin" className="btn btn-outline-warning">
                     <i className="fas fa-cogs me-2"></i>
                     Admin Panel
@@ -186,7 +196,7 @@ const Dashboard = () => {
                         <div>
                           <h6 className="mb-1">{request.equipmentName}</h6>
                           <p className="mb-1 small text-muted">
-                            {isStaff() ? `By: ${request.userName}` : `Requested on: ${formatDate(request.requestedAt)}`}
+                            {checkIsStaff() ? `By: ${request.userName}` : `Requested on: ${formatDate(request.requestedAt)}`}
                           </p>
                         </div>
                         <span className={`badge ${getStatusBadge(request.status)}`}>
@@ -223,7 +233,7 @@ const Dashboard = () => {
                           <p className="mb-1 small text-muted">
                             Due: {formatDate(item.dueDate)}
                           </p>
-                          {isStaff() && (
+                          {checkIsStaff() && (
                             <p className="mb-0 small text-muted">
                               Borrowed by: {item.userName}
                             </p>
